@@ -1,0 +1,78 @@
+{
+  "publisher": "torcheees株式会社 (torcheees Inc.)",
+  "author": "越川 哲光 (Akimitsu Koshikawa)",
+  "canonical_url": "https://torcheees.com/benchmarks/closed-network-ai",
+  "data_provenance": "Fictional evaluation datasets and public standard drawings (MLIT Japan). Not client production results.",
+  "environment": {
+    "hardware": "Mac Studio (Apple M1 Max / 32GB unified memory)",
+    "runtime": "Ollama 0.40.4-0.40.7",
+    "license": "Apache-2.0 open-weight models"
+  },
+  "key_runtime_settings": [
+    "Disable thinking mode (reasoning_effort=none / think:false): avoids 2.3x slowdown (91.5s/doc) and token-limit failures in document extraction (2/31 dev failures) and Access explanation generation (A 6/6, B 3/4 failures -> 0 token-limit failures with 5-item split).",
+    "Fix temperature=0: reduced Qwen3-VL-30B-A3B JSON schema violations on 19 orders from 11/19 to 0/19.",
+    "Place judgment/status field at the end of JSON Schema: improved policy QA accuracy from 83.1% to 96.6% (0 wrong answers)."
+  ],
+  "tasks": [
+    {
+      "task": "Order entry (frozen v2, 48 docs)",
+      "local_model": "Gemma 4 26B-A4B (Q4_K_M)",
+      "local_completion_rate": 0.708,
+      "local_field_accuracy": 0.947,
+      "silent_error_rate": "0/469 (95% upper bound 0.64%; document-level human review on 100%)",
+      "cloud_reference_cli": "Claude / Codex CLI: 0.958-0.979",
+      "cloud_reference_gemini_api": "Gemini 3.1 flash-lite API: 0.896"
+    },
+    {
+      "task": "Business documents (frozen v2, 90 docs)",
+      "local_model": "Gemma 4 26B-A4B (Q4_K_M)",
+      "local_completion_rate": 0.322,
+      "local_field_accuracy": 0.884,
+      "silent_error_rate": "0/2201 (95% upper bound 0.14%; document-level human review on 100%)",
+      "cloud_reference_cli": "Claude / Codex CLI (all 90 docs): 0.800-0.878",
+      "cloud_reference_gemini_api": "Gemini 3.1 flash-lite API (all 90 docs): 0.689"
+    },
+    {
+      "task": "Internal policy QA (48 separate docs & rulebook, 59 answerable / 76 total each)",
+      "local_model": "Gemma 4 26B-A4B (retrieval embedding: bge-m3 during benchmark / bundled ruri-v3-310m; reranker: ruri-v3-reranker-310m)",
+      "local_answerable_accuracy": 0.966,
+      "abstention_accuracy": 1.0,
+      "wrong_answers": 0,
+      "cloud_reference_cli": "Claude haiku CLI: 0.983-1.000"
+    },
+    {
+      "task": "Legacy Access takeover (2 fictional systems: 33 items & 21 items)",
+      "local_model": "Rule parser + Gemma 4 26B-A4B (think:false + 5-item split)",
+      "item_reproduction": "33/33 & 21/21 (100%)",
+      "explanation_coverage": "33/33 (100%) & 20/21 (95.2%)",
+      "token_limit_failures": 0,
+      "error_rate": 0.0
+    },
+    {
+      "task": "Public Japanese engineering drawings (MLIT standard, 12 sheets / 91 items)",
+      "local_models": {
+        "Qwen3-VL-8B": {
+          "reading_accuracy": 0.89,
+          "jp_name_accuracy": 0.85,
+          "master_match": 0.875,
+          "silent_errors": "0 (uncalibrated; human review on 100% of items)"
+        },
+        "Qwen3-VL-30B-A3B": {
+          "reading_accuracy": 0.802,
+          "jp_name_accuracy": 0.45,
+          "master_match": 0.925,
+          "silent_errors": "0 (uncalibrated; human review on 100% of items)"
+        }
+      },
+      "cloud_reference_cli": "Codex gpt-6-astra CLI (non-production reference): reading 0.978, master_match 1.0, silent_errors 0 (auto-confirmed 68/91)"
+    }
+  ],
+  "egress_isolation_verification": {
+    "tested_workloads": 4,
+    "layers": [
+      "Startup config check rejects external AI/auth/mail/analytics URLs across all 4 workloads",
+      "Process TCP guard unit-tested to block external hostnames and IPs",
+      "Docker internal-only network verified EAI_AGAIN on 3 external hostnames and ENETUNREACH on 2 external IPs from API container"
+    ]
+  }
+}
