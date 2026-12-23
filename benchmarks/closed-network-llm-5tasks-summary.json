@@ -9,9 +9,9 @@
     "license": "Apache-2.0 open-weight models"
   },
   "key_runtime_settings": [
-    "Disable thinking mode (reasoning_effort=none / think:false): avoids 2.3x slowdown (91.5s/doc) and token-limit failures in document extraction (2/31 dev failures) and Access explanation generation (A 6/6, B 3/4 failures -> 0 token-limit failures with 5-item split).",
+    "Thinking mode was disabled (reasoning_effort=none / think:false): with thinking on, Gemma 4 took 91.5s/doc, 2.3x the time with it off (29 readable of 31 dev docs), and 2 of the 31 failed (output limit exhausted or schema mismatch). In Access explanation generation, thinking on hit the token limit (A 6/6, B 3/4 calls failed); turning it off alone brought these failures to 0. Splitting into 5 items per call, keeping file-path headings out of the answers and re-asking for missing explanations then raised explanation coverage from 24/33 to 33/33 (A) and from 15/21 to 20/21 (B).",
     "Fix temperature=0: reduced Qwen3-VL-30B-A3B JSON schema violations on 19 orders from 11/19 to 0/19.",
-    "Place judgment/status field at the end of JSON Schema: improved policy QA accuracy from 83.1% to 96.6% (0 wrong answers)."
+    "Place judgment/status field at the end of JSON Schema: together with added citation instructions, correct answers on the 48-separate-documents policy QA set rose from 49 of 59 (83.1%) to 57 of 59. Final measurement after further fixes: 57 of 59 answerable questions correct (96.6%), 0 wrong answers, abstained on 17 of 17 unanswerable questions (100%). Both changes were made at once and re-tested on the same questions; the effect of ordering alone and the effect on unseen questions are unverified."
   ],
   "tasks": [
     {
@@ -19,31 +19,32 @@
       "local_model": "Gemma 4 26B-A4B (Q4_K_M)",
       "local_completion_rate": 0.708,
       "local_field_accuracy": 0.947,
-      "silent_error_rate": "0/469 (95% upper bound 0.64%; document-level human review on 100%)",
+      "silent_error_rate": "0/469 (95% reference upper bound 0.64%, assuming independent fields; all documents were routed to human review, which does not mean a completed human review; re-scored on the same AI output after one misread led to a review-rule fix)",
       "cloud_reference_cli": "Claude / Codex CLI: 0.958-0.979",
-      "cloud_reference_gemini_api": "Gemini 3.1 flash-lite API: 0.896"
+      "cloud_reference_gemini_api": "Gemini 3.1 flash-lite API (free tier, fictional documents only; not measured under the no-training contract we propose to clients): 0.896"
     },
     {
       "task": "Business documents (frozen v2, 90 docs)",
       "local_model": "Gemma 4 26B-A4B (Q4_K_M)",
       "local_completion_rate": 0.322,
       "local_field_accuracy": 0.884,
-      "silent_error_rate": "0/2201 (95% upper bound 0.14%; document-level human review on 100%)",
+      "silent_error_rate": "0/2201 (95% reference upper bound 0.14%, assuming independent fields; all documents were routed to human review, which does not mean a completed human review)",
       "cloud_reference_cli": "Claude / Codex CLI (all 90 docs): 0.800-0.878",
-      "cloud_reference_gemini_api": "Gemini 3.1 flash-lite API (all 90 docs): 0.689"
+      "cloud_reference_gemini_api": "Gemini 3.1 flash-lite API (all 90 docs; free tier, fictional documents only; not measured under the no-training contract we propose to clients): 0.689"
     },
     {
       "task": "Internal policy QA (48 separate docs & rulebook, 59 answerable / 76 total each)",
-      "local_model": "Gemma 4 26B-A4B (retrieval embedding: bge-m3 during benchmark / bundled ruri-v3-310m; reranker: ruri-v3-reranker-310m)",
+      "local_model": "Gemma 4 26B-A4B (measured with retrieval embedding bge-m3 and reranker ruri-v3-reranker-310m; the shipped bundle uses ruri-v3-310m for embedding, which is not the measured setup)",
       "local_answerable_accuracy": 0.966,
       "abstention_accuracy": 1.0,
       "wrong_answers": 0,
+      "evaluation_note": "Each set: 57 of 59 answerable questions correct (96.6%), 0 wrong answers, abstained on 17 of 17 unanswerable questions (100%). Re-tested on the same questions used for improvement. On a separate set with ambiguous questions: 49 of 60 answerable questions correct (81.7%), 1 wrong answer, below the pass line.",
       "cloud_reference_cli": "Claude haiku CLI: 0.983-1.000"
     },
     {
       "task": "Legacy Access takeover (2 fictional systems: 33 items & 21 items)",
-      "local_model": "Rule parser + Gemma 4 26B-A4B (think:false + 5-item split)",
-      "item_reproduction": "33/33 & 21/21 (100%)",
+      "local_model": "Rule parser + Gemma 4 26B-A4B (think:false + 5-item split + re-asking for missing explanations)",
+      "item_reproduction": "Ledger items: A 33/33 (used to tune the rules), B 21/21 (rules alone: 18/21 before three export formats were added, 21/21 after). Reproduction of business-process behavior was not tested.",
       "explanation_coverage": "33/33 (100%) & 20/21 (95.2%)",
       "token_limit_failures": 0,
       "error_rate": 0.0
@@ -55,13 +56,13 @@
           "reading_accuracy": 0.89,
           "jp_name_accuracy": 0.85,
           "master_match": 0.875,
-          "silent_errors": "0 (uncalibrated; human review on 100% of items)"
+          "silent_errors": "0 (uncalibrated; all items were routed to human review, which does not mean a completed human review)"
         },
         "Qwen3-VL-30B-A3B": {
           "reading_accuracy": 0.802,
           "jp_name_accuracy": 0.45,
           "master_match": 0.925,
-          "silent_errors": "0 (uncalibrated; human review on 100% of items)"
+          "silent_errors": "0 (uncalibrated; all items were routed to human review, which does not mean a completed human review)"
         }
       },
       "cloud_reference_cli": "Codex gpt-6-astra CLI (non-production reference): reading 0.978, master_match 1.0, silent_errors 0 (auto-confirmed 68/91)"
