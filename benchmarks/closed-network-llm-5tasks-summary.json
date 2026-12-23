@@ -3,54 +3,64 @@
   "author": "越川 哲光 (Akimitsu Koshikawa)",
   "canonical_url": "https://torcheees.com/benchmarks/closed-network-ai",
   "data_provenance": "Fictional evaluation datasets and public standard drawings (MLIT Japan). Not client production results.",
+  "drawing_sources": [
+    "国土交通省「公共建築設備工事標準図（電気設備工事編）令和4年版」を加工して使用 / Adapted from the MLIT standard drawings for public building equipment works (electrical, 2022 edition): https://www.mlit.go.jp/gobuild/content/001879783.pdf",
+    "国土交通省「公共建築設備工事標準図（機械設備工事編）令和7年版」を加工して使用 / Adapted from the MLIT standard drawings for public building equipment works (mechanical, 2025 edition): https://www.mlit.go.jp/gobuild/content/001888832.pdf"
+  ],
+  "dates_timezone": "JST (UTC+9). Some cloud references have no recorded date and are not dated here.",
   "environment": {
     "hardware": "Mac Studio (Apple M1 Max / 32GB unified memory)",
     "runtime": "Ollama 0.40.4-0.40.7",
-    "license": "Apache-2.0 open-weight models"
+    "license": "Apache-2.0 (answer and reading models); bge-m3 is MIT"
   },
   "key_runtime_settings": [
-    "Thinking mode was disabled (reasoning_effort=none / think:false): with thinking on, Gemma 4 took 91.5s/doc, 2.3x the time with it off (29 readable of 31 dev docs), and 2 of the 31 failed (output limit exhausted or schema mismatch). In Access explanation generation, thinking on hit the token limit (A 6/6, B 3/4 calls failed); turning it off alone brought these failures to 0. Splitting into 5 items per call, keeping file-path headings out of the answers and re-asking for missing explanations then raised explanation coverage from 24/33 to 33/33 (A) and from 15/21 to 20/21 (B).",
-    "Fix temperature=0: reduced Qwen3-VL-30B-A3B JSON schema violations on 19 orders from 11/19 to 0/19.",
-    "Place judgment/status field at the end of JSON Schema: together with added citation instructions, correct answers on the 48-separate-documents policy QA set rose from 49 of 59 (83.1%) to 57 of 59. Final measurement after further fixes: 57 of 59 answerable questions correct (96.6%), 0 wrong answers, abstained on 17 of 17 unanswerable questions (100%). Both changes were made at once and re-tested on the same questions; the effect of ordering alone and the effect on unseen questions are unverified."
+    "Thinking mode was disabled with the Ollama settings reasoning_effort=none / think:false (these work only on models that support turning thinking off; https://docs.ollama.com/capabilities/thinking): with thinking on, Gemma 4 took 91.5s/doc, 2.3x the time with it off (29 readable of 31 dev docs), and 2 of the 31 failed (output limit exhausted or schema mismatch); the thinking-on and thinking-off runs were both measured on 2026-10-18. In Access explanation generation, thinking on hit the token limit (A 6/6, B 3/4 calls failed); turning it off alone brought these failures to 0. Splitting into 5 items per call, keeping file-path headings out of the answers and re-asking for missing explanations then raised explanation coverage from 24/33 to 33/33 (A) and from 15/21 to 20/21 (B).",
+    "Fix temperature=0: reduced Qwen3-VL-30B-A3B JSON schema violations on 19 orders from 11/19 with default sampling (temperature 1; https://ollama.com/library/qwen3-vl:30b) to 0/19 (the temperature-0 run was measured on 2026-10-24).",
+    "Place judgment/status field at the end of JSON Schema: together with added citation instructions, correct answers on the 48-separate-documents policy QA set rose from 49 of 59 (83.1%) to 57 of 59. Measured on 2026-10-15 after further fixes: 57 of 59 answerable questions correct (96.6%), 0 wrong answers, abstained on 17 of 17 unanswerable questions (100%). In four later runs from that night to the next morning, trying three other versions of the prompt, accuracy on the two standard sets (48 separate docs and rulebook) was 76.3-96.6% and did not exceed this value. Both changes were made at once and re-tested on the same questions; the effect of ordering alone and the effect on unseen questions are unverified."
   ],
   "tasks": [
     {
       "task": "Order entry (frozen v2, 48 docs)",
+      "measured_on": "2026-10-22 (local model)",
       "local_model": "Gemma 4 26B-A4B (Q4_K_M)",
       "local_completion_rate": 0.708,
       "local_field_accuracy": 0.947,
-      "silent_error_rate": "0/469 (95% reference upper bound 0.64%, assuming independent fields; all documents were routed to human review, which does not mean a completed human review; re-scored on the same AI output after one misread led to a review-rule fix)",
+      "silent_error_rate": "Local model: 0/469 (95% reference upper bound 0.64% by the rule of three, 3/N, assuming independent fields, https://jimsmith.host.dartmouth.edu/wp-content/uploads/2022/04/The_Role_of_Informative_Priors_in_Zero_Numerator_Problems.pdf; all documents were routed to human review, which does not mean a completed human review; re-scored on the same AI output after one misread led to a review-rule fix)",
       "cloud_reference_cli": "Claude / Codex CLI: 0.958-0.979",
-      "cloud_reference_gemini_api": "Gemini 3.1 flash-lite API (free tier, fictional documents only; not measured under the no-training contract we propose to clients): 0.896"
+      "cloud_reference_gemini_api": "Gemini 3.1 flash-lite API (free tier, fictional documents only, terms: https://aistudio.google.com/docs/terms; not measured under the no-training contract we propose to clients): 0.896"
     },
     {
       "task": "Business documents (frozen v2, 90 docs)",
+      "measured_on": "2026-10-22 (local model)",
       "local_model": "Gemma 4 26B-A4B (Q4_K_M)",
       "local_completion_rate": 0.322,
       "local_field_accuracy": 0.884,
-      "silent_error_rate": "0/2201 (95% reference upper bound 0.14%, assuming independent fields; all documents were routed to human review, which does not mean a completed human review)",
+      "silent_error_rate": "Local model: 0/2201 (95% reference upper bound 0.14% by the rule of three, 3/N, assuming independent fields, https://jimsmith.host.dartmouth.edu/wp-content/uploads/2022/04/The_Role_of_Informative_Priors_in_Zero_Numerator_Problems.pdf; all documents were routed to human review, which does not mean a completed human review)",
       "cloud_reference_cli": "Claude / Codex CLI (all 90 docs): 0.800-0.878",
-      "cloud_reference_gemini_api": "Gemini 3.1 flash-lite API (all 90 docs; free tier, fictional documents only; not measured under the no-training contract we propose to clients): 0.689"
+      "cloud_reference_gemini_api": "Gemini 3.1 flash-lite API (all 90 docs; free tier, fictional documents only, terms: https://aistudio.google.com/docs/terms; not measured under the no-training contract we propose to clients): 0.689"
     },
     {
       "task": "Internal policy QA (48 separate docs & rulebook, 59 answerable / 76 total each)",
+      "measured_on": "2026-10-15 (local model), 2026-10-06 (cloud reference)",
       "local_model": "Gemma 4 26B-A4B (measured with retrieval embedding bge-m3 and reranker ruri-v3-reranker-310m; the shipped bundle uses ruri-v3-310m for embedding, which is not the measured setup)",
       "local_answerable_accuracy": 0.966,
       "abstention_accuracy": 1.0,
       "wrong_answers": 0,
-      "evaluation_note": "Each set: 57 of 59 answerable questions correct (96.6%), 0 wrong answers, abstained on 17 of 17 unanswerable questions (100%). Re-tested on the same questions used for improvement. On a separate set with ambiguous questions: 49 of 60 answerable questions correct (81.7%), 1 wrong answer, below the pass line.",
+      "evaluation_note": "Each set: 57 of 59 answerable questions correct (96.6%), 0 wrong answers, abstained on 17 of 17 unanswerable questions (100%). Re-tested on the same questions used for improvement. On a second, different set with ambiguous questions: 49 of 60 answerable questions correct (81.7%), 1 wrong answer, below the pass line. That set was also used for tuning and re-tested on the same questions; no set was held out. On a separate set about effective dates of policies (7 questions, 6 answerable, not part of the 59, also used for tuning), measured in the same run: 4 of 6 correct (66.7%), 0 wrong answers, below the pass line. The cloud reference was measured on the same questions, which were also used to develop the method.",
       "cloud_reference_cli": "Claude haiku CLI: 0.983-1.000"
     },
     {
       "task": "Legacy Access takeover (2 fictional systems: 33 items & 21 items)",
+      "measured_on": "2026-10-22 (local model)",
       "local_model": "Rule parser + Gemma 4 26B-A4B (think:false + 5-item split + re-asking for missing explanations)",
       "item_reproduction": "Ledger items: A 33/33 (used to tune the rules), B 21/21 (rules alone: 18/21 before three export formats were added, 21/21 after). Reproduction of business-process behavior was not tested.",
-      "explanation_coverage": "33/33 (100%) & 20/21 (95.2%)",
+      "explanation_coverage": "33/33 (100%) & 20/21 (95.2%), re-tested on the same two systems used to improve the setup",
       "token_limit_failures": 0,
       "error_rate": 0.0
     },
     {
       "task": "Public Japanese engineering drawings (MLIT standard, 12 sheets / 91 items)",
+      "measured_on": "2026-12-03 (local models), 2026-10-29 (cloud reference)",
       "local_models": {
         "Qwen3-VL-8B": {
           "reading_accuracy": 0.89,
@@ -70,6 +80,7 @@
   ],
   "egress_isolation_verification": {
     "tested_workloads": 4,
+    "tested_on": "2026-10-15 (policy QA), 2026-10-22 (the other three)",
     "layers": [
       "Startup config check rejects external AI/auth/mail/analytics URLs across all 4 workloads",
       "Process TCP guard unit-tested to block external hostnames and IPs",
